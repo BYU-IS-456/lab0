@@ -32,24 +32,25 @@ def count_letters(text: str, letter: str) -> str:
     """Count how many times one letter appears in a word or sentence. Capital and lowercase letters count as the same letter."""
     if len(letter) != 1:
         raise ValueError(f"letter must be exactly one letter, but got {letter!r}")
+    if re.search(r"[<>{}*_]", text):  # the model filled in a blank instead of waiting for a word
+        raise ValueError(f"{text!r} is a placeholder, not a real word. Find the word first, then call this again with it.")
     count = text.lower().count(letter.lower())
     return f"{letter!r} appears {count} times in {text!r}"
 
 
 @tool
-def find_words(pattern: str) -> str:
-    """Find every English word that fits a pattern. Use * for any number of letters and ? for exactly one unknown letter. Examples: '*ology' finds words that end in ology; 's*y' finds words that start with s and end with y; 'c?t' finds cat, cot and cut."""
-    pattern = pattern.lower()
-    if not re.fullmatch(r"[a-z?*]+", pattern):
-        raise ValueError(f"a pattern can contain only letters, ? and *, but got {pattern!r}")
-    regex = re.compile(pattern.replace("?", ".").replace("*", ".*"))
-    matches = [word for word in load_words() if regex.fullmatch(word)]
+def find_words(starts_with: str = "", ends_with: str = "") -> str:
+    """Find every English word that starts with some letters, ends with some letters, or both. Example: starts_with='cr' and ends_with='yon' finds crayon."""
+    start, end = starts_with.lower(), ends_with.lower()
+    if not (start + end).isalpha():
+        raise ValueError(f"starts_with and ends_with must be letters only, but got {starts_with!r} and {ends_with!r}")
+    matches = [word for word in load_words() if word.startswith(start) and word.endswith(end)]
 
     if not matches:
-        return f"No words fit {pattern!r}."
-    result = f"{len(matches)} words fit {pattern!r}: {', '.join(matches[:MAX_WORDS])}"
+        return f"No words start with {start!r} and end with {end!r}."
+    result = f"Found {len(matches)}: {', '.join(matches[:MAX_WORDS])}"
     if len(matches) > MAX_WORDS:
-        result += f" (only the first {MAX_WORDS} are shown; use a more specific pattern)"
+        result += f" (only the first {MAX_WORDS} are shown; give more letters to narrow it down)"
     return result
 
 

@@ -2,6 +2,7 @@
 
     uv run step2_agent_loop.py "How many r's are in strawberry?"
     uv run step2_agent_loop.py "How many r's are in strawberry?" --no-tools
+    uv run step2_agent_loop.py "How many r's are in strawberry?" --think
     uv run step2_agent_loop.py "How many r's are in strawberry?" --show-messages
 
 The whole agent is run_agent() below. Everything after it only prints things.
@@ -22,22 +23,23 @@ from tools import TOOLS
 MAX_STEPS = 10  # the most times we'll call the model for one question
 
 SYSTEM_PROMPT = """You help people with word puzzles: counting letters, crosswords and word games.
-If one of your tools fits the question, always call it, even if the question looks easy. Don't count letters or think of words yourself.
+If you have a tool for the job, use it instead of working it out yourself. Call it once for each word you need to check.
+Tool results are exact. Never recount or correct them: give the tool's result as your answer.
 If a tool returns an error, read it and try again a different way, or say plainly that you could not find the answer.
 Keep your final answer short, and say how you got it."""
 
 
-def make_model() -> ChatOllama:
+def make_model(think: bool = False) -> ChatOllama:
     return ChatOllama(
         model=config.MODEL,
         base_url=config.OLLAMA_BASE_URL,
         num_ctx=config.NUM_CTX,
-        reasoning=True,  # return the model's thinking separately from its answer
+        reasoning=think,  # True: the model thinks first, and we get its thinking separately from its answer
     )
 
 
-def run_agent(question: str, tools: list) -> list:
-    model = make_model().bind_tools(tools)  # every request now includes the tool descriptions
+def run_agent(question: str, tools: list, think: bool = False) -> list:
+    model = make_model(think).bind_tools(tools)  # every request now includes the tool descriptions
     tools_by_name = {t.name: t for t in tools}
     messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(question)]
     trace = Trace()
@@ -155,11 +157,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Ask the word puzzle agent a question.")
     parser.add_argument("question", help="e.g. \"How many r's are in strawberry?\"")
     parser.add_argument("--no-tools", action="store_true", help="run the same loop without offering the model any tools")
+    parser.add_argument("--think", action="store_true", help="let the model think before each step (slower)")
     parser.add_argument("--show-messages", action="store_true", help="print the full conversation at the end")
     args = parser.parse_args()
 
     print(f"Question: {args.question}")
     tools = [] if args.no_tools else TOOLS
-    final_messages = run_agent(args.question, tools)
+    final_messages = run_agent(args.question, tools, args.think)
     if args.show_messages:
         print_messages(final_messages, tools)

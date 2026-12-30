@@ -122,7 +122,7 @@ def _():
 def _():
     from tools import find_words
 
-    result = find_words.invoke({"pattern": "s*berry"})
+    result = find_words.invoke({"starts_with": "s", "ends_with": "berry"})
     if "strawberry" not in result:
         raise RuntimeError("data/words.txt is missing words")
     return "found strawberry"
