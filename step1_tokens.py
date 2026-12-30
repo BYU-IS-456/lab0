@@ -18,11 +18,12 @@ from step2_agent_loop import SYSTEM_PROMPT
 from tools import TOOLS
 
 EXAMPLES = [
-    "Summit Ridge Outfitters",
-    "INV-1045 for $20,440.00",
     "How many r's are in strawberry?",
-    "SELECT COUNT(*) FROM vendors WHERE status = 'active';",
-    "Las facturas duplicadas se ponen en espera.",  # Spanish: "Duplicate invoices are put on hold."
+    '"strawberry"',
+    "STRAWBERRY",
+    "supercalifragilisticexpialidocious",
+    "A used Corolla for $20,440.00",
+    "¿Cuántas letras tiene esta palabra?",  # Spanish: "How many letters does this word have?"
 ]
 
 

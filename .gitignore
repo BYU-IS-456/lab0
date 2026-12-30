@@ -8,9 +8,6 @@
 __pycache__/
 *.pyc
 
-# Built by data/build_db.py
-data/*.db
-
 # Editors and OS files
 .vscode/
 .idea/

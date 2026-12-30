@@ -1,6 +1,6 @@
 """Step 3: the same agent, built with LangChain.
 
-    uv run step3_langchain_agent.py "Which invoices are for more than their purchase order amount?"
+    uv run step3_langchain_agent.py "How many r's are in strawberry?"
 
 Same model, same tools, same system prompt as step2_agent_loop.py. Compare the two.
 """

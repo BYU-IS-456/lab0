@@ -2,90 +2,109 @@
 
 Name:
 
-Answer each question in a few sentences, under its heading. Paste output where it helps (a trace summary line, a bad SQL query), but keep it short.
+Answer each question in a few sentences, under its heading. Paste output where it helps (a trace summary line, a wrong answer), but keep it short.
 
 ## Part 1 — What the model actually sees
 
-### 1. How is `INV-1045 for $20,440.00` split up? What does that suggest about asking a language model to do arithmetic on invoice amounts?
+### 1. `strawberry` shows up three ways: in a sentence, in quotes and in capitals. How is each one split? How many tokens does your own full name take?
 
 
-### 2. `strawberry` is one token. Why might a model struggle to count the r's in it?
+### 2. The model gets the token IDs, not the letters. Why would that make it hard to count the r's in `strawberry`?
 
 
-### 3. What is the "fixed cost" of every agent step, and where does it come from?
+### 3. How is `$20,440.00` split up? What does that suggest about asking a language model to do arithmetic?
 
 
-### 4. Did the three answers agree? Did `--temperature 0` make them identical? What does that mean for a business process that needs the same answer every time?
+### 4. What is the "fixed cost" of every agent step, and where does it come from?
 
 
-### 5. What did you notice when you tried other temperature values between 0 and 1, such as 0.7?
+### Letter counts
+
+Count the letters yourself first, on paper. Then ask the model and write down all three answers.
+
+| Word or sentence | Letter | Your count | Answer 1 | Answer 2 | Answer 3 |
+|---|---|---|---|---|---|
+| strawberry | r |  |  |  |  |
+| refrigerator | r |  |  |  |  |
+| your full name |  |  |  |  |  |
+| a sentence you make up |  |  |  |  |  |
+
+### 5. Where was the model right, and where was it wrong? When it was wrong, how did it sound?
+
+
+### 6. Did the three answers agree? What changed with `--temperature 0`, and with a value in between? What does that mean for a business process that needs the same answer every time?
 
 
 ## Part 2 — Read the agent loop, then run it
 
-### 6. In one sentence each, what happens at the numbered comments 1, 2 and 3?
+### 7. In one sentence each, what happens at the numbered comments 1, 2 and 3?
 
 1.
 2.
 3.
 
-### 7. Who runs the SQL query: the model or your Python code? What exactly does the model produce instead?
+### 8. Who counts the letters: the model or your Python code? What exactly does the model produce instead?
 
 
-### 8. How does the loop decide it's finished? Name both ways it can stop.
+### 9. How does the loop decide it's finished? Name both ways it can stop.
 
 
-### 9. What is in `messages` by the third step? Why does the whole list get sent to the model every time?
+### 10. What is in `messages` by the third step? Why does the whole list get sent to the model every time?
 
 
-### 10. In `tools.py`, where does the model get its description of each tool? What would happen if a docstring were wrong?
+### 11. In `tools.py`, where does the model get its description of each tool? What would happen if a docstring were wrong?
 
 
 ### Agent runs
 
 Run each question fresh. Copy the numbers from the `===` summary line at the end of each run.
 
-| # | Model calls | Tool calls | Input tokens | Right answer? | What happened |
-|---|---|---|---|---|---|
-| A |  |  |  |  |  |
-| B |  |  |  |  |  |
-| C |  |  |  |  |  |
-| D |  |  |  |  |  |
-| E |  |  |  |  |  |
-| F |  |  |  |  |  |
+| # | Model calls | Tool calls | Input tokens | Output tokens | Right answer? | What happened |
+|---|---|---|---|---|---|---|
+| A, no tools |  |  |  |  |  |  |
+| B, no tools |  |  |  |  |  |  |
+| A |  |  |  |  |  |  |
+| B |  |  |  |  |  |  |
+| C |  |  |  |  |  |  |
+| D |  |  |  |  |  |  |
+| E |  |  |  |  |  |  |
+| F |  |  |  |  |  |  |
 
-### 11. Pick one question where the agent got the wrong answer or wrote bad SQL. What went wrong, and did it notice?
+### 12. Compare A and B with and without tools: the answers, the output tokens and the time. What did the tools change? What did the model still have to get right?
 
 
-### 12. Compare the input tokens from A and B. Why does a longer task cost so much more than the number of steps alone suggests?
+### 13. Compare the input tokens from A and C. Why does a longer task cost so much more than the number of steps alone suggests?
 
 
-### 13. In D, the agent got an error back from a tool. Did it say so honestly, work around it, or make something up?
+### 14. In D a tool returned an error, and in E no tool could do the job. In each, did the agent say so honestly, work around it, or make something up?
+
+
+### 15. `"strawberry".count("r")` is one line of Python. What does the model add? When would you leave it out and just write the code?
 
 
 ## Part 3 — The same agent in LangChain
 
-### 14. Where did the loop go? Point to the line that replaced your 1-2-3 loop.
+### 16. Where did the loop go? Point to the line that replaced your 1-2-3 loop.
 
 
-### 15. LangChain formats tool errors differently from your loop. Find one difference. What other decisions might a framework be making for you that you can't see?
+### 17. LangChain formats tool errors differently from your loop. Find one difference. What other decisions might a framework be making for you that you can't see?
 
 
-## Part 4 — Build the policy tool
+## Part 4 — Build the Scrabble tool
 
-### 16. Paste the trace summary for D before and after. What changed in the agent's behavior, apart from it now having the answer?
+### 18. Paste the trace summary for D before and after. What changed in the agent's behavior, apart from it now having the answer?
 
 Before:
 
 After:
 
 
-### 17. Call your tool with the topic `duplicate invoices`. How many sections come back? Why so many? What are the limits of matching on keywords?
+### 19. Call your tool with `quiz!` and with `café`. What comes back? If you were the model, would you know what to do next? What did you change?
 
 
 ## Part 5 — Experiments
 
-### 18. For each experiment you ran: what you changed, what you expected, what happened.
+### 20. For each experiment you ran: what you changed, what you expected, what happened.
 
 **Experiment:**
 - Changed:
@@ -97,5 +116,5 @@ After:
 - Expected:
 - Happened:
 
-### 19. After today, what is an agent? Use the words *model*, *tool* and *loop*.
+### 21. After today, what is an agent? Use the words *model*, *tool* and *loop*.
 

@@ -118,12 +118,14 @@ def _():
     return repr(response.message.content.strip()[:40])
 
 
-@check("Purchasing database is ready", "Run: uv run data/build_db.py")
+@check("Word list is ready", "Restore it with: git checkout data/words.txt")
 def _():
-    from tools import run_sql
+    from tools import find_words
 
-    count = run_sql.invoke({"query": "SELECT COUNT(*) FROM vendors"}).splitlines()[1]
-    return f"{count} vendors"
+    result = find_words.invoke({"pattern": "s*berry"})
+    if "strawberry" not in result:
+        raise RuntimeError("data/words.txt is missing words")
+    return "found strawberry"
 
 
 print()

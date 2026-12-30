@@ -1,7 +1,8 @@
 """Step 2: an agent, written out by hand.
 
-    uv run step2_agent_loop.py "How many active vendors do we have?"
-    uv run step2_agent_loop.py "How many active vendors do we have?" --show-messages
+    uv run step2_agent_loop.py "How many r's are in strawberry?"
+    uv run step2_agent_loop.py "How many r's are in strawberry?" --no-tools
+    uv run step2_agent_loop.py "How many r's are in strawberry?" --show-messages
 
 The whole agent is run_agent() below. Everything after it only prints things.
 """
@@ -20,11 +21,10 @@ from tools import TOOLS
 
 MAX_STEPS = 10  # the most times we'll call the model for one question
 
-SYSTEM_PROMPT = """You are an assistant for the accounts payable team at Summit Ridge Outfitters, an outdoor gear retailer.
-You can query the company's purchasing database and look up its purchasing policy. You cannot change anything.
-Look things up instead of guessing. Check the table and column names before you write SQL.
+SYSTEM_PROMPT = """You help people with word puzzles: counting letters, crosswords and word games.
+If you have a tool for the job, use it instead of working it out yourself.
 If a tool returns an error, read it and try again a different way, or say plainly that you could not find the answer.
-Keep your final answer short, and say what data or policy it is based on."""
+Keep your final answer short, and say how you got it."""
 
 
 def make_model() -> ChatOllama:
@@ -36,9 +36,9 @@ def make_model() -> ChatOllama:
     )
 
 
-def run_agent(question: str) -> list:
-    model = make_model().bind_tools(TOOLS)  # every request now includes the tool descriptions
-    tools_by_name = {t.name: t for t in TOOLS}
+def run_agent(question: str, tools: list) -> list:
+    model = make_model().bind_tools(tools)  # every request now includes the tool descriptions
+    tools_by_name = {t.name: t for t in tools}
     messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(question)]
     trace = Trace()
 
@@ -132,11 +132,11 @@ def print_tool_result(result: str, limit: int = 800) -> None:
     print(f"{paint('[tool result]', 'yellow')} {shown}")
 
 
-def print_messages(messages: list) -> None:
+def print_messages(messages: list, tools: list) -> None:
     """Print the conversation exactly as the model last received it."""
     print("\n" + paint("=" * 30 + " FULL CONVERSATION " + "=" * 30, "bold"))
     print(paint("[tools offered on every call]", "magenta"))
-    for t in TOOLS:
+    for t in tools:
         print(f"  {t.name}{json.dumps(t.args)}: {t.description}")
     for message in messages:
         role = {"system": "system", "human": "user", "ai": "assistant", "tool": "tool"}[message.type]
@@ -152,12 +152,14 @@ def print_messages(messages: list) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ask the accounts payable agent a question.")
-    parser.add_argument("question", help='e.g. "How many active vendors do we have?"')
+    parser = argparse.ArgumentParser(description="Ask the word puzzle agent a question.")
+    parser.add_argument("question", help="e.g. \"How many r's are in strawberry?\"")
+    parser.add_argument("--no-tools", action="store_true", help="run the same loop without offering the model any tools")
     parser.add_argument("--show-messages", action="store_true", help="print the full conversation at the end")
     args = parser.parse_args()
 
     print(f"Question: {args.question}")
-    final_messages = run_agent(args.question)
+    tools = [] if args.no_tools else TOOLS
+    final_messages = run_agent(args.question, tools)
     if args.show_messages:
-        print_messages(final_messages)
+        print_messages(final_messages, tools)

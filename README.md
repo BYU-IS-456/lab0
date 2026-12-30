@@ -18,9 +18,8 @@ uv run check_setup.py
 | `step1_chat.py` | Part 1b: one raw model call |
 | `step2_agent_loop.py` | Part 2: the agent loop, by hand |
 | `step3_langchain_agent.py` | Part 3: the same agent in LangChain |
-| `tools.py` | The agent's tools. You'll finish `lookup_policy` in Part 4 |
+| `tools.py` | The agent's tools. You'll finish `scrabble_score` in Part 4 |
 | `observations.md` | Your answers. You submit this and `tools.py` |
-| `data/policy.md` | Summit Ridge Outfitters' purchasing policy |
-| `data/build_db.py` | Builds the purchasing database (`data/summit_ridge.db`) |
+| `data/words.txt` | The word list `find_words` searches (from [SCOWL](http://wordlist.sourceforge.net/); see `data/WORDS-LICENSE.txt`) |
 
 Submit by committing and pushing. Your last push before the deadline is your submission.

@@ -6,85 +6,63 @@ and its docstring, and sends them to the model as the tool's description.
 The model never runs these functions. It asks for one, and your code runs it.
 """
 
-import sqlite3
-from contextlib import closing
+import re
 from pathlib import Path
 
 from langchain_core.tools import tool
 
-DATA_DIR = Path(__file__).parent / "data"
-DB_PATH = DATA_DIR / "summit_ridge.db"
-POLICY_PATH = DATA_DIR / "policy.md"
-MAX_ROWS = 50  # never send the model more rows than this
+WORDS_PATH = Path(__file__).parent / "data" / "words.txt"
+MAX_WORDS = 50  # never send the model more words than this
+
+# What each letter is worth in Scrabble. You'll use this in Part 4.
+LETTER_POINTS = {
+    "a": 1, "b": 3, "c": 3, "d": 2, "e": 1, "f": 4, "g": 2, "h": 4, "i": 1,
+    "j": 8, "k": 5, "l": 1, "m": 3, "n": 1, "o": 1, "p": 3, "q": 10, "r": 1,
+    "s": 1, "t": 1, "u": 1, "v": 4, "w": 4, "x": 8, "y": 4, "z": 10,
+}
 
 
-def connect() -> sqlite3.Connection:
-    """Open the purchasing database read-only, building it first if needed."""
-    if not DB_PATH.exists():
-        from data.build_db import build
-
-        build(DB_PATH)
-    return sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-
-
-@tool
-def list_tables() -> str:
-    """List every table in the purchasing database, with its columns and row count. Call this before writing SQL so you know the exact table and column names."""
-    with closing(connect()) as conn:
-        names = [row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")]
-        lines = []
-        for name in names:
-            columns = [f"{col[1]} {col[2]}" for col in conn.execute(f"PRAGMA table_info({name})")]
-            count = conn.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
-            lines.append(f"{name} ({count} rows): {', '.join(columns)}")
-    return "\n".join(lines)
+def load_words() -> list[str]:
+    """Read the word list: about 63,000 English words, lowercase, no names."""
+    return WORDS_PATH.read_text(encoding="utf-8").split()
 
 
 @tool
-def run_sql(query: str) -> str:
-    """Run one SQLite SELECT query against the purchasing database (vendors, purchase orders, receipts, invoices) and return the matching rows. The database is read-only. Amounts are in US dollars; dates are text in YYYY-MM-DD format."""
-    with closing(connect()) as conn:
-        cursor = conn.execute(query)  # errors are raised to whoever called the tool
-        rows = cursor.fetchmany(MAX_ROWS + 1)
-        if cursor.description is None:
-            return "The query ran but returned no rows or columns."
-        header = [col[0] for col in cursor.description]
-
-    if not rows:
-        return f"{' | '.join(header)}\n(0 rows)"
-    lines = [" | ".join(header)]
-    lines += [" | ".join("NULL" if value is None else str(value) for value in row) for row in rows[:MAX_ROWS]]
-    if len(rows) > MAX_ROWS:
-        lines.append(f"(only the first {MAX_ROWS} rows are shown; add a WHERE clause or LIMIT to narrow it down)")
-    else:
-        lines.append(f"({len(rows)} rows)")
-    return "\n".join(lines)
-
-
-def load_policy_sections() -> list[dict]:
-    """Read data/policy.md and split it into sections at each '## ' heading.
-
-    Returns a list like [{"heading": "Three-way match", "text": "Before an invoice ..."}, ...].
-    """
-    sections = []
-    for chunk in POLICY_PATH.read_text(encoding="utf-8").split("\n## ")[1:]:
-        heading, _, text = chunk.partition("\n")
-        sections.append({"heading": heading.strip(), "text": text.strip()})
-    return sections
+def count_letters(text: str, letter: str) -> str:
+    """Count how many times one letter appears in a word or sentence. Capital and lowercase letters count as the same letter."""
+    if len(letter) != 1:
+        raise ValueError(f"letter must be exactly one letter, but got {letter!r}")
+    count = text.lower().count(letter.lower())
+    return f"{letter!r} appears {count} times in {text!r}"
 
 
 @tool
-def lookup_policy(topic: str) -> str:
-    """Look up the company's purchasing and accounts payable policy on a topic, e.g. 'three-way match', 'duplicate invoices', 'new vendors'."""
+def find_words(pattern: str) -> str:
+    """Find English words that fit a pattern, as in a crossword. Use ? for exactly one unknown letter and * for any number of letters. Examples: 'c?t' finds cat, cot and cut; '*ology' finds words that end in ology."""
+    pattern = pattern.lower()
+    if not re.fullmatch(r"[a-z?*]+", pattern):
+        raise ValueError(f"a pattern can contain only letters, ? and *, but got {pattern!r}")
+    regex = re.compile(pattern.replace("?", ".").replace("*", ".*"))
+    matches = [word for word in load_words() if regex.fullmatch(word)]
+
+    if not matches:
+        return f"No words fit {pattern!r}."
+    result = f"{len(matches)} words fit {pattern!r}: {', '.join(matches[:MAX_WORDS])}"
+    if len(matches) > MAX_WORDS:
+        result += f" (only the first {MAX_WORDS} are shown; use a more specific pattern)"
+    return result
+
+
+@tool
+def scrabble_score(word: str) -> str:
+    """Work out how many points a word is worth in Scrabble, before any bonus squares."""
     # TODO (Part 4): replace the line below with a real implementation.
     #
-    #   1. sections = load_policy_sections()
-    #   2. Split `topic` into lowercase words.
-    #   3. Keep every section whose heading or text contains any of those words.
-    #   4. Return the matching sections as "## heading\n\ntext", joined by blank
-    #      lines. If nothing matches, return a message that says so AND lists
-    #      the available section headings, so the model can try again.
-    return "ERROR: lookup_policy is not implemented yet."
+    #   1. Make `word` lowercase.
+    #   2. Look up each letter in LETTER_POINTS and add up the points.
+    #   3. Return a sentence with the word and its score, so the model can tell
+    #      which result belongs to which word when it asks for several.
+    raise NotImplementedError("scrabble_score is not built yet")
 
 
-TOOLS = [list_tables, run_sql, lookup_policy]
+TOOLS = [count_letters, find_words, scrabble_score]
