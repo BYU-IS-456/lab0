@@ -38,7 +38,7 @@ def count_letters(text: str, letter: str) -> str:
 
 @tool
 def find_words(pattern: str) -> str:
-    """Find English words that fit a pattern, as in a crossword. Use ? for exactly one unknown letter and * for any number of letters. Examples: 'c?t' finds cat, cot and cut; '*ology' finds words that end in ology."""
+    """Find every English word that fits a pattern. Use * for any number of letters and ? for exactly one unknown letter. Examples: '*ology' finds words that end in ology; 's*y' finds words that start with s and end with y; 'c?t' finds cat, cot and cut."""
     pattern = pattern.lower()
     if not re.fullmatch(r"[a-z?*]+", pattern):
         raise ValueError(f"a pattern can contain only letters, ? and *, but got {pattern!r}")

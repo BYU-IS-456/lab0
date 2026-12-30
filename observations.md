@@ -25,11 +25,11 @@ Count the letters yourself first, on paper. Then ask the model and write down al
 | Word or sentence | Letter | Your count | Answer 1 | Answer 2 | Answer 3 |
 |---|---|---|---|---|---|
 | strawberry | r |  |  |  |  |
-| refrigerator | r |  |  |  |  |
+| nevertheless | e |  |  |  |  |
 | your full name |  |  |  |  |  |
 | a sentence you make up |  |  |  |  |  |
 
-### 5. Where was the model right, and where was it wrong? When it was wrong, how did it sound?
+### 5. Where was the model right, and where was it wrong? Check the letters it wrote out, not only the final number. When it was wrong, how did it sound?
 
 
 ### 6. Did the three answers agree? What changed with `--temperature 0`, and with a value in between? What does that mean for a business process that needs the same answer every time?
@@ -70,7 +70,7 @@ Run each question fresh. Copy the numbers from the `===` summary line at the end
 | E |  |  |  |  |  |  |
 | F |  |  |  |  |  |  |
 
-### 12. Compare A and B with and without tools: the answers, the output tokens and the time. What did the tools change? What did the model still have to get right?
+### 12. Compare A and B with and without tools: the answers, the output tokens and the time. What did the tools change? Did the agent always use them? What did the model still have to get right?
 
 
 ### 13. Compare the input tokens from A and C. Why does a longer task cost so much more than the number of steps alone suggests?
