@@ -70,13 +70,13 @@ Run each question fresh. Copy the numbers from the `===` summary line at the end
 | E |  |  |  |  |  |  |
 | F |  |  |  |  |  |  |
 
-### 12. Compare A and B with and without tools: the answers, the output tokens and the time. What did the tools change? Did the agent always use them? What did the model still have to get right?
+### 12. Compare A and B with and without tools: the answers, the output tokens and the time. What did the tools change? What did the model still have to get right?
 
 
-### 13. Compare the input tokens from A and C. Why does a longer task cost so much more than the number of steps alone suggests?
+### 13. In one of your runs with tools, compare the tokens in at step 1 and step 2. Where did the extra ones come from? What would happen to the total over a 20-step task?
 
 
-### 14. In D a tool returned an error, and in E no tool could do the job. In each, did the agent say so honestly, work around it, or make something up?
+### 14. In C, which parts of the answer came from a tool, and which did the model supply itself? In D and E, did the agent say honestly that it couldn't do the job, work around it, or make something up?
 
 
 ### 15. `"strawberry".count("r")` is one line of Python. What does the model add? When would you leave it out and just write the code?
@@ -92,7 +92,7 @@ Run each question fresh. Copy the numbers from the `===` summary line at the end
 
 ## Part 4 — Build the Scrabble tool
 
-### 18. Paste the trace summary for D before and after. What changed in the agent's behavior, apart from it now having the answer?
+### 18. Paste the trace summary for D before and after. What changed in the agent's behavior, apart from it now having the answer? Then the two-tool question: was the score right, and where did it come from?
 
 Before:
 
